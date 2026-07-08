@@ -1,4 +1,5 @@
 const express = require('express')
+const net = require('net');
 const app = express();
 
 // packages
@@ -36,11 +37,24 @@ app.use(
 )
 
 
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 
-app.listen(PORT, () => {
-    console.log(`Server Started on PORT ${PORT}`);
-});
+const tryListen = (port) => {
+    const server = app.listen(port, () => {
+        console.log(`Server Started on PORT ${server.address().port}`);
+    });
+
+    server.on('error', (error) => {
+        if (error.code === 'EADDRINUSE') {
+            console.log(`Port ${port} is busy. Trying another port...`);
+            server.close(() => tryListen(port + 1));
+        } else {
+            console.error(error);
+        }
+    });
+};
+
+tryListen(PORT);
 
 // connections
 connectDB();

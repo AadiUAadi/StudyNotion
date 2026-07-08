@@ -1,19 +1,18 @@
 const mongoose = require('mongoose');
 require('dotenv').config();
 
+exports.connectDB = async () => {
+    try {
+        const uri = process.env.MONGODB_URL || 'mongodb://127.0.0.1:27017/studynotion';
 
-exports.connectDB = () => {
-    mongoose.connect(process.env.MONGODB_URL, {
-        /*useNewUrlParser: true,
-        useUnifiedTopology: true*/
-    })
-        .then(() => {
-            console.log('Database connected succcessfully');
-        })
-        .catch(error => {
-            console.log(`Error while connecting server with Database`);
-            console.log(error);
-            process.exit(1);
-        })
+        await mongoose.connect(uri, {
+            serverSelectionTimeoutMS: 3000,
+        });
+
+        console.log('Database connected successfully');
+    } catch (error) {
+        console.log('Database connection failed, continuing without DB for local dev');
+        console.log(error.message);
+    }
 };
 
